@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Jasmine Gunarto — Visual Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,wght@0,200;0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --black:#000;--cream:#EBEAE4;
+  --c50:rgba(235,234,228,.5);--c30:rgba(235,234,228,.3);
+  --c12:rgba(235,234,228,.12);--c06:rgba(235,234,228,.06);
+  --serif:'EB Garamond',serif;--sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:auto}
+body{background:var(--black);color:var(--cream);font-family:var(--sans);font-weight:300;overflow-x:hidden;cursor:none}
+a{text-decoration:none;color:inherit}
+
+/* CURSOR */
+#cur{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;mix-blend-mode:difference}
+#cur-dot{position:absolute;width:6px;height:6px;background:var(--cream);border-radius:50%;transform:translate(-50%,-50%)}
+#cur-ring{position:absolute;width:38px;height:38px;border:1px solid rgba(235,234,228,.45);border-radius:50%;transform:translate(-50%,-50%);transition:width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1),opacity .3s}
+.cg #cur-ring{width:68px;height:68px;opacity:.3}
+
+/* PRELOADER */
+#pre{position:fixed;inset:0;z-index:10000;background:var(--black);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pre-n{font-family:var(--serif);font-size:clamp(5rem,18vw,13rem);color:var(--cream);line-height:1;font-weight:400;font-variant-numeric:tabular-nums}
+#pre-bar{position:absolute;bottom:0;left:0;height:1px;background:var(--cream);width:0}
+#pre-lbl{position:absolute;bottom:2.25rem;left:3rem;font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;color:rgba(235,234,228,.25)}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.6rem 3rem;mix-blend-mode:difference;opacity:0}
+.nl{font-family:var(--serif);font-size:1.05rem;font-style:italic;color:var(--cream)}
+.nr{display:flex;align-items:center;gap:2.5rem}
+.na{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--c50);transition:color .3s}
+.na:hover{color:var(--cream)}
+.nb{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c50);border:1px solid rgba(235,234,228,.18);padding:.28rem .8rem}
+
+/* MARQUEE */
+.mq{overflow:hidden;border-top:1px solid var(--c06);border-bottom:1px solid var(--c06);padding:.55rem 0}
+.mt{display:flex;white-space:nowrap}
+.mf{animation:mF 24s linear infinite}
+.mr{animation:mR 24s linear infinite}
+.mi{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--c30);padding:0 2rem;display:inline-flex;align-items:center;gap:1.8rem}
+.md{width:3px;height:3px;border-radius:50%;background:rgba(235,234,228,.2);display:inline-block;flex-shrink:0}
+@keyframes mF{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes mR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+
+/* HERO */
+#hero{position:relative;width:100%;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+
+/* Unicorn Studio embed — absolutely fills the hero */
+#us-wrap{
+  position:absolute;inset:0;z-index:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+/* Scale the fixed-size embed to cover the viewport */
+#us-wrap > div{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  /* The embed is 1440×900; scale so it always covers */
+  min-width:100%;min-height:100%;
+  width:100vmax;height:calc(100vmax * 900/1440);
+}
+
+/* Gradient vignette */
+#vig{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.25) 38%,transparent 68%),linear-gradient(to right,rgba(0,0,0,.28) 0%,transparent 50%)}
+
+/* Hero content */
+#hc{position:relative;z-index:2;padding:0 3rem 4rem}
+.heb{font-size:.63rem;letter-spacing:.3em;text-transform:uppercase;color:var(--c30);margin-bottom:1.4rem;display:flex;align-items:center;gap:1rem}
+.heb::before{content:'';width:28px;height:1px;background:rgba(235,234,228,.2)}
+.ht{font-family:var(--serif);font-size:clamp(4.5rem,11.5vw,10.5rem);font-weight:400;line-height:.9;overflow:visible}
+.hl{display:block;overflow:hidden;line-height:1.04}
+.hli{display:block;transform:translateY(110%)}
+.ht em{font-style:italic}
+
+/* Side meta */
+#hs{position:absolute;right:3rem;bottom:4rem;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:1.2rem;opacity:0}
+.hy{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--c30);writing-mode:vertical-rl}
+.hd{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(235,234,228,.22)}
+
+/* Scroll cue */
+#sc{position:absolute;left:3rem;bottom:2.5rem;z-index:2;display:flex;align-items:center;gap:.75rem;opacity:0}
+.sb{width:1px;height:52px;background:rgba(235,234,228,.12);position:relative;overflow:hidden}
+.sb::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:rgba(235,234,228,.5);animation:drop 2s ease-in-out infinite}
+@keyframes drop{0%{top:-100%}100%{top:100%}}
+.sl{font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(235,234,228,.28)}
+
+/* ABOUT */
+#about{display:grid;grid-template-columns:1fr 1fr;gap:5rem;padding:5.5rem 3rem;border-top:1px solid var(--c06)}
+.as{font-family:var(--serif);font-size:clamp(1.75rem,3vw,2.6rem);font-weight:400;line-height:1.28}
+.as em{font-style:italic;color:var(--c50)}
+.ar{display:flex;flex-direction:column;gap:2rem}
+.ab{font-size:.85rem;color:var(--c50);line-height:1.92;font-weight:300}
+.pr{display:flex;flex-wrap:wrap;gap:.45rem}
+.p{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;padding:.3rem .85rem;border:1px solid rgba(235,234,228,.1);color:var(--c30)}
+
+/* Rotating badge */
+.rw{width:110px;height:110px;position:relative;margin-left:auto;flex-shrink:0}
+.rw svg{animation:spin 20s linear infinite;width:100%;height:100%}
+.rc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.rd{width:4px;height:4px;border-radius:50%;background:var(--cream)}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* WORKS */
+#works{border-top:1px solid var(--c06)}
+.wh{display:flex;justify-content:space-between;align-items:flex-end;padding:5rem 3rem 2.5rem}
+.sn{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--c30);margin-bottom:.6rem}
+.wt{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(2rem,3.5vw,3rem)}
+.wm{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c30);text-align:right;line-height:2}
+.wl{border-top:1px solid var(--c06)}
+.wr{display:grid;grid-template-columns:5rem 1fr auto 5rem;align-items:center;gap:2rem;padding:2.2rem 3rem;border-bottom:1px solid rgba(235,234,228,.04);position:relative;overflow:hidden;cursor:none}
+.wrb{position:absolute;inset:0;background:rgba(235,234,228,.025);transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.wr:hover .wrb{transform:scaleY(1)}
+.wr:hover .wti{letter-spacing:.06em}
+.wr:hover .wa{transform:translate(5px,-5px);color:var(--cream)}
+.wn{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--c30)}
+.wti{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,2.4vw,2.1rem);transition:letter-spacing .4s cubic-bezier(.16,1,.3,1)}
+.wtg{display:flex;flex-wrap:wrap;gap:.4rem}
+.wtk{font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .65rem;border:1px solid rgba(235,234,228,.1);color:var(--c30)}
+.wa{font-size:1.1rem;color:var(--c30);text-align:right;transition:transform .3s,color .3s}
+
+/* Work preview */
+#pvw{position:fixed;width:230px;height:165px;z-index:800;pointer-events:none;opacity:0;overflow:hidden;border:1px solid var(--c06);transition:opacity .25s}
+.pvi{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.pvl{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--c30)}
+
+.sa{padding:3rem;display:flex;justify-content:center}
+.sab{font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--cream);border:1px solid rgba(235,234,228,.18);padding:.95rem 3.2rem;position:relative;overflow:hidden;cursor:none}
+.sab::before{content:'';position:absolute;inset:0;background:var(--cream);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.sab span{position:relative;z-index:1;transition:color .45s}
+.sab:hover::before{transform:scaleX(1)}
+.sab:hover span{color:var(--black)}
+
+/* Big marquee */
+.ml{overflow:hidden;padding:4.5rem 0;border-top:1px solid var(--c06);border-bottom:1px solid var(--c06)}
+.mlt{display:flex;white-space:nowrap;animation:mF 32s linear infinite}
+.mli{font-family:var(--serif);font-size:clamp(2.8rem,5.5vw,5rem);font-style:italic;font-weight:400;color:rgba(235,234,228,.08);padding:0 2rem;display:inline-flex;align-items:center;gap:2rem}
+.mli.lit{color:rgba(235,234,228,.85)}
+.ms{color:rgba(235,234,228,.06)}
+
+/* BREAK */
+#brk{padding:5rem 3rem}
+.bh{margin-bottom:3rem}
+.bt{font-family:var(--serif);font-size:clamp(2rem,3.2vw,3rem);font-weight:400;margin-bottom:.4rem}
+.bs{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--c30)}
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(235,234,228,.05)}
+.bc{background:var(--black);padding:2.5rem;cursor:none;position:relative;overflow:hidden;transition:background .35s}
+.bc:hover{background:rgba(235,234,228,.025)}
+.bc:hover .bv svg{transform:scale(1.06) rotate(4deg)}
+.bcn{font-size:.58rem;letter-spacing:.2em;color:rgba(235,234,228,.18);margin-bottom:2rem}
+.bv{height:130px;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;border:1px solid rgba(235,234,228,.05)}
+.bv svg{transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.bn{font-family:var(--serif);font-size:1.1rem;font-weight:400;margin-bottom:.35rem}
+.bm{font-size:.62rem;letter-spacing:.12em;color:var(--c30);text-transform:uppercase}
+
+/* INSIGHTS */
+#ins{padding:5rem 3rem;border-top:1px solid var(--c06)}
+.ih{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem}
+.it{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(2rem,3.2vw,3rem)}
+.im{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c30)}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.ii{border-top:1px solid var(--c06);padding-top:1.5rem}
+.ic{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--c30);margin-bottom:.7rem}
+.iti{font-family:var(--serif);font-size:1.22rem;font-weight:400;margin-bottom:.7rem;line-height:1.35}
+.ib{font-size:.8rem;color:var(--c50);line-height:1.85}
+.il{display:inline-flex;align-items:center;gap:.35rem;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c30);margin-top:.9rem;transition:color .3s}
+.il:hover{color:var(--cream)}
+.il::after{content:'↗';font-size:.75rem}
+
+/* FOOTER */
+footer{padding:4.5rem 3rem 3rem;border-top:1px solid var(--c06);display:flex;justify-content:space-between;align-items:flex-end}
+.fc{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(2rem,3.8vw,3.2rem);line-height:1.1}
+.fc em{font-style:normal;color:var(--c30)}
+.fr{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}
+.fl{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--c30);transition:color .3s}
+.fl:hover{color:var(--cream)}
+.fcp{text-align:center;padding:1.5rem 3rem 2rem;font-size:.58rem;letter-spacing:.14em;color:rgba(235,234,228,.15);border-top:1px solid var(--c06)}
+
+/* GSAP base states */
+.rv{opacity:0;transform:translateY(36px)}
+.rf{opacity:0}
+.rs{opacity:0;transform:translateY(22px)}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"><div id="cur-ring"></div><div id="cur-dot"></div></div>
+
+<!-- WORK PREVIEW -->
+<div id="pvw"><div class="pvi" id="pvf"><span class="pvl" id="pvl"></span></div></div>
+
+<!-- PRELOADER -->
+<div id="pre">
+  <div id="pre-n">0</div>
+  <div id="pre-bar"></div>
+  <div id="pre-lbl">Loading — Visual Portfolio 2026</div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nl">Jasmine Gunarto</div>
+  <div class="nr">
+    <a class="na" href="#">About Jasmine</a>
+    <a class="na" href="#">Single Frame</a>
+    <a class="na" href="#">Fun Experiments</a>
+    <div class="nb">Available 2026</div>
+  </div>
+</nav>
+
+<!-- MARQUEE 1 -->
+<div class="mq" id="mq1" style="opacity:0;position:relative;z-index:2">
+  <div class="mt mf">
+    <div class="mi">Creative<span class="md"></span></div><div class="mi">Break<span class="md"></span></div>
+    <div class="mi">Precisely Refined Selection<span class="md"></span></div><div class="mi">Focused Visual Showcase<span class="md"></span></div>
+    <div class="mi">Carefully Chosen Narratives<span class="md"></span></div><div class="mi">Curated<span class="md"></span></div>
+    <div class="mi">Project<span class="md"></span></div>
+    <div class="mi">Creative<span class="md"></span></div><div class="mi">Break<span class="md"></span></div>
+    <div class="mi">Precisely Refined Selection<span class="md"></span></div><div class="mi">Focused Visual Showcase<span class="md"></span></div>
+    <div class="mi">Carefully Chosen Narratives<span class="md"></span></div><div class="mi">Curated<span class="md"></span></div>
+    <div class="mi">Project<span class="md"></span></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+
+  <!-- ★ UNICORN STUDIO WebGL scene ★ -->
+  <div id="us-wrap">
+    <div style="width:1440px;height:900px" data-us-project="QflTzVdTWEm9DeAmYI5E"></div>
+  </div>
+
+  <!-- Vignette overlay -->
+  <div id="vig"></div>
+
+  <!-- Hero text -->
+  <div id="hc">
+    <div class="heb">Motion Design · 2026</div>
+    <h1 class="ht">
+      <span class="hl"><span class="hli">A Visual</span></span>
+      <span class="hl"><span class="hli"><em>Designer</em></span></span>
+    </h1>
+  </div>
+
+  <!-- Side labels -->
+  <div id="hs">
+    <div class="hy">2026</div>
+    <div class="hd">Motion Design</div>
+  </div>
+
+  <!-- Scroll cue -->
+  <div id="sc">
+    <div class="sb"></div>
+    <span class="sl">Scroll down</span>
+  </div>
+
+</section>
+
+<!-- MARQUEE 2 -->
+<div class="mq">
+  <div class="mt mr">
+    <div class="mi">Purposeful Design<span class="md"></span></div><div class="mi">Narrative through Animation<span class="md"></span></div>
+    <div class="mi">Design Insights<span class="md"></span></div><div class="mi">Conceptual<span class="md"></span></div>
+    <div class="mi">Expressive<span class="md"></span></div><div class="mi">Immersive<span class="md"></span></div>
+    <div class="mi">Purposeful Design<span class="md"></span></div><div class="mi">Narrative through Animation<span class="md"></span></div>
+    <div class="mi">Design Insights<span class="md"></span></div><div class="mi">Conceptual<span class="md"></span></div>
+    <div class="mi">Expressive<span class="md"></span></div><div class="mi">Immersive<span class="md"></span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about">
+  <div class="as rv">A visual designer crafting <em>purposeful</em> narratives through animation &amp; motion</div>
+  <div class="ar">
+    <p class="ab rv">Specializing in 2D animation, motion graphics, and graphic design for brands, campaigns, and storytelling. Every frame is an intentional decision — every movement carries meaning.</p>
+    <div class="pr rv">
+      <span class="p">Motion Design</span><span class="p">Art Direction</span>
+      <span class="p">2D Animation</span><span class="p">Brand Campaigns</span><span class="p">Illustration</span>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <div class="rw rf">
+        <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+          <defs><path id="rp" d="M55,55 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>
+          <text font-family="DM Sans" font-size="8" fill="rgba(235,234,228,.4)" letter-spacing="4">
+            <textPath href="#rp">JASMINE GUNARTO · VISUAL DESIGNER · 2026 ·&nbsp;</textPath>
+          </text>
+        </svg>
+        <div class="rc"><div class="rd"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURED WORKS -->
+<section id="works">
+  <div class="wh">
+    <div class="rv"><div class="sn">002</div><div class="wt">Featured Works</div></div>
+    <div class="wm rf">SELECTED PROJECTS<br/>2023 — 2026</div>
+  </div>
+  <div class="wl">
+
+    <div class="wr rs" onmouseenter="pve('#1a1008','Noctua Brand Film')" onmouseleave="pvl()">
+      <div class="wrb"></div>
+      <div class="wn">01</div>
+      <div class="wti">Noctua Brand Film</div>
+      <div class="wtg"><span class="wtk">Concept</span><span class="wtk">Design</span><span class="wtk">Motion</span></div>
+      <div class="wa">↗</div>
+    </div>
+
+    <div class="wr rs" onmouseenter="pve('#0d1520','Meridian Art Direction')" onmouseleave="pvl()">
+      <div class="wrb"></div>
+      <div class="wn">02</div>
+      <div class="wti">Meridian Art Direction</div>
+      <div class="wtg"><span class="wtk">Art Direction</span><span class="wtk">Concept</span><span class="wtk">Design</span></div>
+      <div class="wa">↗</div>
+    </div>
+
+    <div class="wr rs" onmouseenter="pve('#0f0a18','Solstice Campaign')" onmouseleave="pvl()">
+      <div class="wrb"></div>
+      <div class="wn">03</div>
+      <div class="wti">Solstice Campaign</div>
+      <div class="wtg"><span class="wtk">Concept</span><span class="wtk">Design</span><span class="wtk">Motion</span></div>
+      <div class="wa">↗</div>
+    </div>
+
+    <div class="wr rs" onmouseenter="pve('#120d08','Kala Identity System')" onmouseleave="pvl()">
+      <div class="wrb"></div>
+      <div class="wn">04</div>
+      <div class="wti">Kala Identity System</div>
+      <div class="wtg"><span class="wtk">Concept</span><span class="wtk">Design</span><span class="wtk">Motion</span></div>
+      <div class="wa">↗</div>
+    </div>
+
+  </div>
+  <div class="sa"><a href="#" class="sab"><span>See All Work</span></a></div>
+</section>
+
+<!-- BIG MARQUEE -->
+<div class="ml">
+  <div class="mlt">
+    <span class="mli lit">Break</span><span class="ms"> — </span>
+    <span class="mli">Short Experiments</span><span class="ms"> — </span>
+    <span class="mli">Small Scale Visual</span><span class="ms"> — </span>
+    <span class="mli lit">Break</span><span class="ms"> — </span>
+    <span class="mli">Short Experiments</span><span class="ms"> — </span>
+    <span class="mli">Small Scale Visual</span><span class="ms"> — </span>
+  </div>
+</div>
+
+<!-- BREAK -->
+<section id="brk">
+  <div class="bh">
+    <div class="sn">003</div>
+    <div class="bt rv">Break</div>
+    <div class="bs rv">Short, experimental designs</div>
+  </div>
+  <div class="bg">
+    <div class="bc rs">
+      <div class="bcn">001</div>
+      <div class="bv"><svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <circle cx="36" cy="36" r="28" stroke="rgba(235,234,228,.2)" stroke-width="1"/>
+        <circle cx="36" cy="36" r="14" stroke="rgba(235,234,228,.4)" stroke-width="1"/>
+        <circle cx="36" cy="36" r="2.5" fill="rgba(235,234,228,.6)"/>
+        <line x1="36" y1="8" x2="36" y2="64" stroke="rgba(235,234,228,.1)" stroke-width="1"/>
+        <line x1="8" y1="36" x2="64" y2="36" stroke="rgba(235,234,228,.1)" stroke-width="1"/>
+      </svg></div>
+      <div class="bn">Orbital</div>
+      <div class="bm">Motion Loop · 2025</div>
+    </div>
+    <div class="bc rs">
+      <div class="bcn">002</div>
+      <div class="bv"><svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <rect x="8" y="8" width="24" height="24" stroke="rgba(235,234,228,.35)" stroke-width="1"/>
+        <rect x="40" y="8" width="24" height="24" stroke="rgba(235,234,228,.12)" stroke-width="1" fill="rgba(235,234,228,.03)"/>
+        <rect x="8" y="40" width="24" height="24" stroke="rgba(235,234,228,.12)" stroke-width="1" fill="rgba(235,234,228,.03)"/>
+        <rect x="40" y="40" width="24" height="24" stroke="rgba(235,234,228,.55)" stroke-width="1"/>
+      </svg></div>
+      <div class="bn">Grid Study</div>
+      <div class="bm">Type Experiment · 2025</div>
+    </div>
+    <div class="bc rs">
+      <div class="bcn">003</div>
+      <div class="bv"><svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+        <path d="M36 10 L62 55 L10 55 Z" stroke="rgba(235,234,228,.18)" stroke-width="1"/>
+        <path d="M36 20 L55 52 L17 52 Z" stroke="rgba(235,234,228,.38)" stroke-width="1"/>
+        <path d="M36 32 L48 50 L24 50 Z" stroke="rgba(235,234,228,.7)" stroke-width="1" fill="rgba(235,234,228,.04)"/>
+      </svg></div>
+      <div class="bn">Fractal Type</div>
+      <div class="bm">Generative · 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="ins">
+  <div class="ih">
+    <div><div class="sn rv">004</div><div class="it rv">Design Insights</div></div>
+    <div class="im rf">Writing &amp; Process</div>
+  </div>
+  <div class="ig">
+    <div class="ii rs">
+      <div class="ic">Motion Theory</div>
+      <div class="iti">Why Every Frame is a Design Decision</div>
+      <div class="ib">Animation is not decoration — it is the primary vehicle for communicating emotion, sequence, and intent. A look at how purposeful timing shapes the viewer's psychological response.</div>
+      <a href="#" class="il">Read More</a>
+    </div>
+    <div class="ii rs">
+      <div class="ic">Process</div>
+      <div class="iti">From Concept to Motion: My Design Framework</div>
+      <div class="ib">Behind every clean deliverable is a messy process. Here's how I move from rough concept sketches to finalized motion assets without losing the original idea along the way.</div>
+      <a href="#" class="il">Read More</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fc">Let's make<br/>something <em>together.</em></div>
+  <div class="fr">
+    <a href="#" class="fl">Instagram</a>
+    <a href="#" class="fl">Behance</a>
+    <a href="#" class="fl">LinkedIn</a>
+    <a href="#" class="fl">hello@jasmine.design</a>
+  </div>
+</footer>
+<div class="fcp">© 2026 Jasmine Gunarto — All rights reserved</div>
+
+<!-- UNICORN STUDIO SDK -->
+<script>
+!function(){
+  var u=window.UnicornStudio;
+  if(u&&u.init){
+    document.readyState==="loading"
+      ?document.addEventListener("DOMContentLoaded",function(){u.init()})
+      :u.init();
+  }else{
+    window.UnicornStudio={isInitialized:false};
+    var s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v2.1.9/dist/unicornStudio.umd.js";
+    s.onload=function(){
+      document.readyState==="loading"
+        ?document.addEventListener("DOMContentLoaded",function(){UnicornStudio.init()})
+        :UnicornStudio.init();
+    };
+    (document.head||document.body).appendChild(s);
+  }
+}();
+</script>
+
+<!-- GSAP ANIMATIONS -->
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* CURSOR */
+const $c=document.getElementById('cur');
+const $d=document.getElementById('cur-dot');
+const $r=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;$d.style.cssText+=`left:${mx}px;top:${my}px`});
+(function t(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;$r.style.cssText+=`left:${rx}px;top:${ry}px`;requestAnimationFrame(t)})();
+document.querySelectorAll('a,.wr,.bc,.sab').forEach(el=>{
+  el.addEventListener('mouseenter',()=>$c.classList.add('cg'));
+  el.addEventListener('mouseleave',()=>$c.classList.remove('cg'));
+});
+
+/* PRELOADER */
+document.body.style.overflow='hidden';
+const obj={n:0};
+gsap.to(obj,{n:100,duration:2.4,ease:'power2.inOut',onUpdate(){document.getElementById('pre-n').textContent=Math.round(obj.n)}});
+gsap.to('#pre-bar',{width:'100%',duration:2.4,ease:'power2.inOut'});
+gsap.to('#pre',{opacity:0,duration:.7,delay:2.8,ease:'power2.inOut',onComplete(){
+  document.getElementById('pre').style.display='none';
+  document.body.style.overflow='';
+  go();
+}});
+
+/* INTRO */
+function go(){
+  gsap.to('#nav',{opacity:1,duration:.9,ease:'power2.out'});
+  gsap.to('#mq1',{opacity:1,duration:.9,delay:.15,ease:'power2.out'});
+  gsap.to('.hli',{y:0,duration:1.25,ease:'power4.out',stagger:.14,delay:.1});
+  gsap.to('#hs',{opacity:1,duration:1,ease:'power3.out',delay:.55});
+  gsap.to('#sc',{opacity:1,duration:1,ease:'power3.out',delay:.7});
+}
+
+/* SCROLL REVEALS */
+gsap.utils.toArray('.rv').forEach(el=>gsap.to(el,{y:0,opacity:1,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 86%'}}));
+gsap.utils.toArray('.rf').forEach(el=>gsap.to(el,{opacity:1,duration:1.1,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 86%'}}));
+['#works .wl','#brk .bg','#ins .ig'].forEach(sel=>{
+  const p=document.querySelector(sel);
+  if(!p)return;
+  gsap.to(p.querySelectorAll('.rs'),{y:0,opacity:1,duration:.95,ease:'power3.out',stagger:.09,scrollTrigger:{trigger:p,start:'top 82%'}});
+});
+
+/* HERO PARALLAX */
+gsap.to('#hc',{y:-70,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
+/* WORK PREVIEW */
+const $pv=document.getElementById('pvw');
+const $pf=document.getElementById('pvf');
+const $pl=document.getElementById('pvl');
+function pve(bg,label){$pf.style.background=bg;$pl.textContent=label;$pv.style.opacity='1'}
+function pvl(){$pv.style.opacity='0'}
+document.addEventListener('mousemove',e=>{$pv.style.left=(e.clientX+22)+'px';$pv.style.top=(e.clientY-90)+'px'});
+
+/* FOOTER */
+gsap.from('.fc',{y:40,opacity:0,duration:1.3,ease:'power3.out',scrollTrigger:{trigger:'footer',start:'top 88%'}});
+gsap.from('.fl',{x:20,opacity:0,stagger:.07,duration:.85,ease:'power3.out',scrollTrigger:{trigger:'footer',start:'top 88%'}});
+</script>
+</body>
+</html>
